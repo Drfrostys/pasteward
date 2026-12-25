@@ -63,3 +63,19 @@ test('limits fail explicitly', () => {
   assert.throws(() => scan('a',['']));
   assert.throws(() => scan('a',['x'.repeat(129)]));
 });
+
+test('hides IPv6 hosts and retains brackets, ports, prefixes and punctuation', () => {
+  assert.equal(clean('https://[2001:db8::2]:443/a -> 2001:db8::2.'),
+    'https://[[IP_1]]:443/a -> [IP_1].');
+  assert.equal(clean('IP:2001:db8::3 peer:::1'), 'IP:[IP_1] peer:[IP_2]');
+  assert.equal(clean('label :: value [::]:80'), 'label :: value [[IP_1]]:80');
+  assert.equal(clean('2001:0DB8:0000:0001:0000:0000:0000:0001/64, ::1'), '[IP_1]/64, [IP_2]');
+  assert.equal(clean('peer=fe80::1%test0 [fe80::1%test0]:80'), 'peer=[IP_1] [[IP_1]]:80');
+  assert.equal(clean('::ffff:192.0.2.70 and 192.0.2.70'), '[IP_1] and [IP_2]');
+  assert.equal(clean('remote=2001:db8::7', ['remote=2001:db8']), '[CUSTOM_1]');
+});
+
+test('keeps timestamps, hardware addresses and stack locations intact', () => {
+  const line = '12:33:44.567 00:11:22:33:44:55 at main.js:11:42 2001:db8::a::1 12345::1';
+  assert.equal(clean(line), line);
+});

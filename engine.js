@@ -17,6 +17,28 @@ const PasteWard = (() => {
     ['HOME', /(?:\/(?:Users|home)\/|[a-z]:[\\/]Users[\\/])([^\\/\s:'"<>]+)/gi],
     ['IP', /(?:^|[^\w.])((?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d))\b/g]
   ];
+  function markIPv6(line, mark) {
+    if (!line.includes(':')) return;
+    // Labels like "ip:2001:db8::1" can run into the address. Keep offsets intact.
+    const candidates = line.replace(/\b(?:ip(?:v6)?|addr(?:ess)?|peer|src|dst|remote|local|host):/gi,
+      label => ' '.repeat(label.length));
+    // URL parses the host locally and handles compressed and embedded IPv4 forms.
+    for (const match of candidates.matchAll(/[a-f\d:.]+(?:%[\w.-]+)?/gi)) {
+      const value = match[0].replace(/\.$/, '');
+      const host = value.split('%', 1)[0];
+      if (host === '::' && line[match.index-1] !== '[') continue;
+      if (host.length > 45 || (!host.includes('::') && host.split(':').length < 7)) continue;
+      if (/\w/.test(line[match.index-1] || '') || /\w/.test(line[match.index+match[0].length] || '')) continue;
+      try {
+        new URL('http://[' + host + ']/');
+      } catch {
+        continue;
+      }
+      // Include the interface suffix in the mask, leaving brackets and ports intact.
+      mark('IP', match.index, match.index + value.length);
+    }
+  }
+
   function normalize(text) {
     if (typeof text !== 'string' || text.length > 250000)
       throw Error('Use at most 250,000 characters per review.');
@@ -47,6 +69,7 @@ const PasteWard = (() => {
         mark('KEY', 0, line.length);
         if (/-----END [A-Z0-9 ]*PRIVATE KEY-----/.test(line)) keyBlock = false;
       } else {
+        markIPv6(line, mark);
         for (const [kind, pattern] of rules) {
           for (const match of line.matchAll(pattern)) {
             const start = match.index + match[0].lastIndexOf(match[1]);

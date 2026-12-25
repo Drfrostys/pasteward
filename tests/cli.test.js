@@ -22,3 +22,10 @@ test('refuses invalid UTF-8 and invalid ranges', () => {
   assert.equal(result.status,2);
   assert.doesNotMatch(result.stdout+result.stderr, /private/);
 });
+
+test('check mode counts IPv6 without printing addresses or zone identifiers', () => {
+  const result = run(['--check'], 'peer [fe80::1%demo0]:8000\npeer 2001:db8::20');
+  assert.equal(result.status, 1);
+  assert.deepEqual(JSON.parse(result.stdout), {IP:2});
+  assert.equal(result.stderr, '');
+});
