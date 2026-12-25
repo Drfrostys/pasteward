@@ -1,0 +1,11 @@
+alex@studio:~/apps/atlas$ npm run deploy
+Working directory: /home/alex/apps/atlas
+Author: ari@example.test
+API_TOKEN="demo token not real"
+Authorization: Bearer sample-credential
+One-time code: DEMO-ONLY
+Sending to 192.0.2.17:443
+Error: request timed out after 10s
+    at upload (src/deploy.ts:42:11)
+    at main (src/cli.ts:18:7)
+Retrying 192.0.2.17 …

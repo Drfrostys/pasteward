@@ -1,0 +1,14 @@
+{
+  "name": "pasteward",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Review and redact terminal logs locally before sharing them.",
+  "license": "MIT",
+  "main": "engine.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --check ui.js && node --test tests/*.test.js"
+  }
+}

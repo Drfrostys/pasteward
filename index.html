@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="description" content="Review terminal output line by line, hide sensitive values and prepare a Markdown code block locally.">
+<title>PasteWard · Log review</title>
+<link rel="stylesheet" href="style.css">
+<script src="engine.js" defer></script><script src="ui.js" defer></script>
+</head>
+<body>
+<header><div class="shell nav">
+ <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="m9 11 7 7-7 7m10-1h8" fill="none" stroke="#101416" stroke-width="3.4"/></svg>PasteWard</div>
+ <div class="local"><i></i>Local processing</div>
+ <button id="help">How it works</button>
+</div></header>
+<main class="shell">
+ <div class="intro"><div><h1>Review before you share<span>.</span></h1><p>Hide sensitive details in your logs. Choose which lines to keep.</p></div>
+ <div class="row actions"><button id="demo">Load example</button><button id="clear">Clear all</button></div></div>
+ <div class="workspace">
+  <section>
+   <div class="bar"><h2><span class="prompt">&gt;_</span> Source</h2><button id="open">Open file</button><input id="upload" type="file" hidden></div>
+   <textarea spellcheck="false" autocomplete="off" id="raw" wrap="off" autocapitalize="off" aria-label="Original log, never copied by the export buttons" placeholder="Paste a log here or open a UTF-8 text file…"></textarea>
+   <div class="sub"><span id="size"></span><span id="sample">Example data</span></div>
+  </section>
+  <section class="right">
+   <div class="bar"><h2><svg width="19" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 18 5v5c0 4-4 7.5-8 9-4-1.5-8-5-8-9V5z M6 10l3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>Preview</h2>
+    <div class="switch"><button id="plain" aria-pressed="true">Text</button><button id="md" aria-pressed="false">Markdown</button></div>
+   </div>
+   <div id="lines" class="lines" tabindex="0" role="group" aria-label="Toggle lines to include in export"></div>
+   <div class="sub"><span id="selection"></span><div class="row"><button id="all">Include all</button><button id="none">Exclude all</button></div></div>
+  </section>
+ </div>
+ <div class="tools"><div><label for="custom">Also hide</label><input id="custom" type="text" placeholder="Project names, clients, IDs…" autocomplete="off" spellcheck="false" aria-describedby="custom-tip"><small id="custom-tip">Separate exact phrases with commas. Case-sensitive.</small></div>
+ <div><div class="total" id="total" role="status"></div><div id="counts"></div></div></div>
+ <div class="export"><div><b>Give the preview a final read.</b><p id="status" role="status">Patterns can miss private details. Check every included line.</p></div>
+ <div class="row"><button id="download">Save file</button><button id="copy" class="primary"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 5V2h9v10h-3M2 6h10v10H2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Copy preview</button></div></div>
+ <p class="fine">For sensitive logs, use the downloaded copy offline. GitHub and hosted demos are public.</p>
+</main>
+<dialog id="info"><h2>How PasteWard works</h2><p>Paste an excerpt, then check the colored replacements. Identical matches in the same category share a number within one review.</p><p>Uncheck a line to leave it out of copies and downloads. The dimmed line stays visible here. “Also hide” replaces your own exact phrases.</p><p>Patterns cover common token formats, assignments, cookies, private key blocks, one-time codes, emails, IPv4 and common home folders. Encoded values, arbitrary names, IPv6, session content and many other private details can pass through.</p><p>PasteWard never runs terminal commands. It has no analytics, uploads or app storage. Browser extensions, clipboard managers and hosted code may still see your input. Use an inspected offline copy and synthetic examples.</p>
+<form method="dialog"><button class="primary">Got it</button></form></dialog>
+</body></html>
